@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Interactive itinerary route</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; color: #eef3fb; font: 14px system-ui, sans-serif; }
+  .scene {
+    height: 364px; overflow: hidden; position: relative; isolation: isolate;
+    border: 1px solid #40506b; border-radius: 20px;
+    background: radial-gradient(ellipse at 48% 46%, #25706c, #104647 55%, #083638 88%);
+  }
+  header { position: absolute; z-index: 2; top: 17px; left: 18px; pointer-events: none; }
+  h2 { margin: 0; font-size: 17px; font-weight: 650; }
+  header p { color: #b4c1d4; margin: 4px 0; font-size: 12px; }
+  .controls { position: absolute; top: 16px; right: 15px; z-index: 3; display: flex; gap: 5px; }
+  button {
+    height: 33px; min-width: 33px; padding: 0 9px; color: #eef3fb; font: inherit;
+    border: 1px solid #546780; background: #14243a; border-radius: 8px; cursor: pointer;
+  }
+  button:hover, button:focus-visible { border-color: #8bdedf; background: #263e54; }
+  .viewport { position: absolute; inset: 47px 0 33px; perspective: 820px; cursor: grab; touch-action: pan-y; }
+  .viewport:active { cursor: grabbing; }
+  .world {
+    --pitch: 54deg; --turn: -19deg; --scale: 1;
+    position: absolute; width: 440px; height: 260px; top: 54%; left: 50%;
+    transform-style: preserve-3d;
+    transform: translate(-50%, -50%) scale(var(--scale)) rotateX(var(--pitch)) rotateZ(var(--turn));
+  }
+  .ground {
+    position: absolute; inset: 0; border-radius: 24px; border: 1px solid #5a7392;
+    background:
+      linear-gradient(#9cbad531 1px, transparent 1px) 0 0 / 25px 25px,
+      linear-gradient(90deg, #9cbad531 1px, transparent 1px) 0 0 / 25px 25px,
+      linear-gradient(140deg, #334963, #24354d);
+    box-shadow: 0 12px 38px #070e1fcc, inset 0 0 22px #9abde225;
+  }
+  .edge {
+    position: absolute; height: 4px; border-radius: 4px; transform-origin: 0 50%;
+    background: #79e2dd; box-shadow: 0 0 12px #6de0d5cc;
+  }
+  .stop { position: absolute; transform-style: preserve-3d; }
+  .disc {
+    position: absolute; inset: -24px; border-radius: 50%;
+    border: 2px solid #6af0d0; background: #204c5980; box-shadow: 0 0 20px #6af0d044;
+  }
+  .base .disc { border-color: #ffcc78; background: #b9802a45; box-shadow: 0 0 20px #ffcc7855; }
+  .muted .disc { display: none; }
+  .building { position: absolute; transform-style: preserve-3d; }
+  .face { position: absolute; background: #517d9b; border: 1px solid #81a8b9; }
+  .roof { background: #b2dfdd; }
+  .side { background: #31526f; }
+  .base .roof { background: #ffd490; }
+  .base .face:not(.roof) { background: #92704c; border-color: #cba478; }
+  .muted .face { background: #405875; border-color: #607083; }
+  .label {
+    position: absolute; z-index: 5; top: 0; left: 0; white-space: nowrap;
+    transform: translate(-50%, -60%) translateZ(82px) rotateZ(calc(-1 * var(--turn))) rotateX(calc(-1 * var(--pitch)));
+    color: #fbfdff; background: #111d30; border: 1px solid #54708d;
+    border-radius: 7px; padding: 3px 7px; font-size: 12px; font-weight: 650;
+  }
+  .base .label { border-color: #f5bb71; }
+  .muted .label { color: #b4c0d4; }
+  footer {
+    position: absolute; bottom: 13px; left: 18px; right: 14px; display: flex;
+    justify-content: space-between; gap: 8px 14px; flex-wrap: wrap;
+    color: #c6d2e2; font-size: 12px; pointer-events: none;
+  }
+  footer span:first-child { color: #f5d3a0; }
+</style>
+<section class="scene" aria-label="UAE itinerary route">
+  <header><h2>Your 3D route</h2><p>Illustrative route</p></header>
+  <div class="controls">
+    <button type="button" id="left" aria-label="Rotate left">↶</button>
+    <button type="button" id="right" aria-label="Rotate right">↷</button>
+    <button type="button" id="reset">Reset</button>
+  </div>
+  <div class="viewport" id="viewport" aria-hidden="true">
+    <div class="world" id="world"><div class="ground"></div></div>
+  </div>
+  <footer><span id="route"></span><span>Drag to rotate</span></footer>
+</section>
+<script>
+  const trip = __TRIP_JSON__;
+  const markers = {
+    "Abu Dhabi": [104, 166, [[-12, 5, 38], [3, 0, 25], [18, 6, 43]]],
+    "Dubai": [254, 114, [[-17, 8, 33], [0, -4, 72], [16, 3, 43]]],
+    "Sharjah": [348, 68, [[-11, 1, 32], [4, 1, 46], [18, 7, 22]]],
+  };
+  const world = document.getElementById("world");
+  const viewport = document.getElementById("viewport");
+  const [baseX, baseY] = markers[trip.base];
+  document.getElementById("route").textContent = trip.stops.length
+    ? [trip.base, ...trip.stops].join(" · ") : trip.base + " · City stay";
+
+  for (const city of trip.stops) {
+    const [x, y] = markers[city];
+    const dx = x - baseX;
+    const dy = y - baseY;
+    const edge = document.createElement("div");
+    edge.className = "edge";
+    Object.assign(edge.style, {
+      left: baseX + "px", top: baseY + "px", width: Math.hypot(dx, dy) + "px",
+      transform: "translateZ(2px) rotateZ(" + Math.atan2(dy, dx) + "rad)",
+    });
+    world.append(edge);
+  }
+
+  function addBuilding(stop, x, y, height) {
+    const tower = document.createElement("div");
+    tower.className = "building";
+    Object.assign(tower.style, {left: x + "px", top: y + "px"});
+    const faces = [
+      ["roof", 12, 12, "translateZ(" + height + "px)"],
+      ["front", 12, height, "translateY(12px) rotateX(90deg)"],
+      ["front", 12, height, "rotateX(90deg)"],
+      ["side", height, 12, "rotateY(-90deg)"],
+      ["side", height, 12, "translateX(12px) rotateY(-90deg)"],
+    ];
+    for (const [name, width, length, transform] of faces) {
+      const face = document.createElement("div");
+      face.className = "face " + name;
+      Object.assign(face.style, {
+        width: width + "px", height: length + "px", transform, transformOrigin: "0 0",
+      });
+      tower.append(face);
+    }
+    stop.append(tower);
+  }
+
+  for (const [city, [x, y, towers]] of Object.entries(markers)) {
+    const stop = document.createElement("div");
+    stop.className = "stop " + (city === trip.base ? "base" : trip.stops.includes(city) ? "visit" : "muted");
+    Object.assign(stop.style, {left: x + "px", top: y + "px"});
+    const disc = document.createElement("div");
+    disc.className = "disc";
+    stop.append(disc);
+    for (const tower of towers) addBuilding(stop, ...tower);
+    const label = document.createElement("span");
+    label.className = "label";
+    label.textContent = city;
+    stop.append(label);
+    world.append(stop);
+  }
+
+  let pitch = 54;
+  let turn = -19;
+  let drag = null;
+  function draw() {
+    world.style.setProperty("--pitch", pitch + "deg");
+    world.style.setProperty("--turn", turn + "deg");
+    world.style.setProperty("--scale", Math.min(1.14, viewport.clientWidth / 460));
+  }
+  document.getElementById("left").onclick = () => { turn -= 20; draw(); };
+  document.getElementById("right").onclick = () => { turn += 20; draw(); };
+  document.getElementById("reset").onclick = () => { pitch = 54; turn = -19; draw(); };
+  viewport.addEventListener("pointerdown", event => {
+    if (event.button !== 0 || drag) return;
+    drag = {id: event.pointerId, x: event.clientX, y: event.clientY, pitch, turn};
+    viewport.setPointerCapture(event.pointerId);
+  });
+  viewport.addEventListener("pointermove", event => {
+    if (!drag || event.pointerId !== drag.id) return;
+    turn = drag.turn + (event.clientX - drag.x) * 0.45;
+    pitch = Math.max(24, Math.min(70, drag.pitch + (event.clientY - drag.y) * 0.25));
+    draw();
+  });
+  viewport.addEventListener("lostpointercapture", () => { drag = null; });
+  new ResizeObserver(draw).observe(viewport);
+  draw();
+</script>
+</html>

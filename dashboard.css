@@ -1,0 +1,21 @@
+[data-testid="stMainBlockContainer"] {max-width:1500px; padding:2.9rem clamp(1rem,3vw,3rem) 4rem;}
+[data-testid="stHeader"] {background:#faf5eb;}
+.st-key-atlas_cover {background-image:linear-gradient(90deg,rgba(1,47,47,.92),rgba(7,61,61,.48) 44%,transparent 78%),var(--dubai);background-position:center;background-size:cover;padding:clamp(1.4rem,4vw,4rem);border-radius:18px;color:white;}
+.atlas-nav {display:flex;align-items:center;justify-content:space-between;gap:1rem;color:white;}
+.atlas-nav strong {font:500 clamp(1.3rem,2.5vw,2.4rem) Georgia,serif;letter-spacing:-.04em;}
+.atlas-nav div {display:flex;gap:1.4rem;}
+.atlas-nav a {color:white!important;font-weight:600;text-decoration:underline;text-underline-offset:.4rem;}
+.st-key-atlas_cover h1 {font:500 clamp(2.8rem,6.2vw,6.2rem)/.98 Georgia,serif;color:#fff9ed;letter-spacing:-.045em;margin:clamp(2.3rem,5vw,5rem) 0 1.2rem;padding:0;}
+.st-key-atlas_cover [data-testid="stForm"] {max-width:800px;padding:0;}
+.st-key-atlas_cover button {width:100%;white-space:nowrap;}
+h2 {font-family:Georgia,serif!important;letter-spacing:-.035em;}
+[class*="st-key-card_"] button {width:100%;min-height:clamp(180px,18vw,280px);border:0;border-radius:15px;align-items:flex-end;justify-content:flex-start;padding:1.25rem;background-size:cover;background-position:center;color:#fff;transition:transform .2s,box-shadow .2s;}
+[class*="st-key-card_"] button:hover {transform:translateY(-3px);box-shadow:0 8px 20px #083e392b;color:#fff;}
+[class*="st-key-card_"] button p {font:600 1.4rem Georgia,serif;color:white;}
+.st-key-card_abu-dhabi button {background-image:linear-gradient(0deg,#092e32c9,transparent 62%),var(--abu-dhabi);}
+.st-key-card_sharjah button {background-image:linear-gradient(0deg,#092e32c9,transparent 62%),var(--sharjah);}
+.st-key-card_dubai button {background-image:linear-gradient(0deg,#092e32c9,transparent 62%),var(--dubai);}
+[data-testid="stMetric"] {border:1px solid #cbd5ca;border-radius:12px;padding:10px;background:#fffaf2;}
+[data-testid="stMetricValue"] {font-size:clamp(1.15rem,2vw,1.65rem);}
+@media(max-width:650px){.atlas-nav div{gap:.6rem;font-size:.8rem}.st-key-atlas_cover{padding:1.2rem}.st-key-atlas_cover h1{margin-top:2rem}}
+@media(prefers-reduced-motion:reduce){[class*="st-key-card_"] button{transition:none;}}
