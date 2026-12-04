@@ -2,8 +2,11 @@
 
 Emirates Atlas is an interactive UAE travel planner for Dubai, Abu Dhabi, and Sharjah. Enter a trip description or edit the trip details directly to build a day-by-day itinerary, explore the route in 3D, and see the estimated group cost in AED.
 
-**Live demo** · Deployment URL coming soon.
-<!-- After deployment, replace the line above with [Open Emirates Atlas](YOUR_DEPLOYED_URL). -->
+## 🌐 Live Demo
+
+🚀 **Explore Emirates Atlas:** [Launch UAE Travel Planner](https://emirates-atlas.streamlit.app/)
+
+Try the live application and explore personalized UAE travel itineraries.
 
 - Start from a supported UAE city or an international origin and choose a base city and optional day trips.
 - Add or remove destinations using the illustrated cards. The route and itinerary update together.
